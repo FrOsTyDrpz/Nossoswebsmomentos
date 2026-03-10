@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Nossos Momentos</title>
+
+<style>
+
+body{
+margin:0;
+background:black;
+color:white;
+font-family:Arial;
+overflow-x:hidden;
+}
+
+/* ESTRELAS */
+
+canvas{
+position:fixed;
+top:0;
+left:0;
+z-index:0;
+}
+
+/* INTRO */
+
+#intro{
+position:fixed;
+width:100%;
+height:100vh;
+z-index:3;
+cursor:pointer;
+}
+
+#textoIntro{
+position:absolute;
+font-size:38px;
+transition:0.4s;
+user-select:none;
+}
+
+/* SITE */
+
+#site{
+opacity:0;
+transition:1.5s;
+text-align:center;
+padding-top:120px;
+position:relative;
+z-index:2;
+}
+
+#site.show{
+opacity:1;
+}
+
+img{
+width:500px;
+max-width:90%;
+border-radius:15px;
+margin:40px 0;
+box-shadow:0 0 25px rgba(255,255,255,0.15);
+cursor:pointer;
+transition:0.4s;
+}
+
+p{
+max-width:600px;
+margin:auto;
+font-size:18px;
+line-height:1.6;
+}
+
+/* PLAYER MUSICA */
+
+#playerMusica{
+position:fixed;
+top:20px;
+left:20px;
+display:flex;
+align-items:center;
+gap:12px;
+background:rgba(20,20,20,0.8);
+padding:10px 14px;
+border-radius:12px;
+z-index:5;
+}
+
+#iconeSom{
+font-size:20px;
+cursor:pointer;
+}
+
+#volume{
+width:120px;
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="stars"></canvas>
+
+<audio id="musica" loop>
+<source src="musica.mp3" type="audio/mpeg">
+</audio>
+
+<div id="playerMusica">
+
+<div id="iconeSom">🔊</div>
+
+<input
+type="range"
+id="volume"
+min="0"
+max="1"
+step="0.01"
+value="0.6"
+>
+
+</div>
+
+<div id="intro">
+<h1 id="textoIntro">Clique aqui!</h1>
+</div>
+
+<div id="site">
+
+<h1>Nossos Momentos</h1>
+
+<img id="foto" src="fotos/foto1.png">
+
+<p id="texto">Primeiramente queria dizer que eu ganhei pq não contei oq era, pufff </p>
+
+</div>
+
+<script>
+
+/* ESTRELAS */
+
+const canvas = document.getElementById("stars")
+const ctx = canvas.getContext("2d")
+
+function resizeCanvas(){
+canvas.width = window.innerWidth
+canvas.height = window.innerHeight
+}
+
+resizeCanvas()
+window.addEventListener("resize", resizeCanvas)
+
+let stars=[]
+
+for(let i=0;i<250;i++){
+
+stars.push({
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height,
+size:Math.random()*2,
+speed:Math.random()*0.5,
+opacity:Math.random()
+})
+
+}
+
+function animate(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height)
+
+stars.forEach(star=>{
+
+ctx.beginPath()
+ctx.arc(star.x,star.y,star.size,0,Math.PI*2)
+
+ctx.fillStyle="rgba(255,255,255,"+star.opacity+")"
+ctx.fill()
+
+star.y+=star.speed
+
+star.opacity += (Math.random()-0.5)*0.05
+
+if(star.opacity<0.2) star.opacity=0.2
+if(star.opacity>1) star.opacity=1
+
+if(star.y>canvas.height){
+
+star.y=0
+star.x=Math.random()*canvas.width
+
+}
+
+})
+
+requestAnimationFrame(animate)
+
+}
+
+animate()
+
+/* ELEMENTOS */
+
+const intro=document.getElementById("intro")
+const textoIntro=document.getElementById("textoIntro")
+const site=document.getElementById("site")
+
+const musica=document.getElementById("musica")
+const iconeSom=document.getElementById("iconeSom")
+const volume=document.getElementById("volume")
+
+/* PEGADINHA */
+
+const mensagens=[
+"Clique aqui!",
+"Você não achou que seria tão fácil né? kk",
+"Vamos amor você consegue só mais 1",
+"Você está quase lá... mas primeiro me dá um beijo 😘"
+]
+
+let clique=0
+
+function moverTexto(){
+
+const largura=window.innerWidth
+const altura=window.innerHeight
+
+const posicoes=[
+
+{ x:80, y:altura/2 },
+{ x:largura-350, y:120 },
+{ x:largura/2, y:altura-200 },
+{ x:largura/2, y:altura/2 }
+
+]
+
+textoIntro.style.left=posicoes[clique].x+"px"
+textoIntro.style.top=posicoes[clique].y+"px"
+
+if(clique === 3){
+
+textoIntro.style.transform="translate(-50%, -50%)"
+
+}else{
+
+textoIntro.style.transform="none"
+
+}
+
+}
+
+moverTexto()
+
+intro.addEventListener("click",()=>{
+
+clique++
+
+if(clique<mensagens.length){
+
+textoIntro.innerText=mensagens[clique]
+moverTexto()
+
+}else{
+
+musica.play()
+musica.volume=volume.value
+
+intro.style.opacity="0"
+
+setTimeout(()=>{
+intro.style.display="none"
+site.classList.add("show")
+},800)
+
+}
+
+})
+
+/* VOLUME */
+
+volume.addEventListener("input",()=>{
+
+musica.volume=volume.value
+
+})
+
+iconeSom.addEventListener("click",()=>{
+
+musica.muted=!musica.muted
+
+})
+
+/* FOTOS */
+
+const fotos=[
+"fotos/foto1.png",
+"fotos/foto2.png",
+"fotos/foto3.png",
+"fotos/foto4.png",
+"fotos/foto5.png"
+]
+
+const textos=[
+"Primeiramente queria dizer que eu ganhei pq não contei oq era, pufff",
+"Mas vamos falar serio, olha vc buxuda, pqp que mulher linda da poha vsf, é meio obvio mas EU AMO VER VC buxuda amor, espero acontecer mais vezes...",
+"Aqui temos uma puta foto, vsf que gostosa vc é meu amor, pohaaa aqui é só pra dizer que vc é linda msm ta?",
+"E aqui, foi onde passamos o nosso primeiro natal juntos, foi algo incrivel, diferente e que eu amei ficar ao seu lado, e tbm um fato engraçado é que quase fomos pegos no dia né KKK, enfim foi muito incrivel o dia..",
+"E vamos la né, feliz nosso dia amor, inclusive eu lembro o dia dessa foto e pós isso tbm.. vc toda nervosa, com medo, tentando fazer tudo sair como o planejado, cuidando de todos mas as vezes esquecendo de vc, Eu te amo viu princesa, msm vc tentando me matar as vezes kkk, só quero dizer que tenho orgulho do que estamos nos tornando, do que estamos construindo, obrigado por ser essa mulher forte, que msm com as dificuldades que estamos, continua lutando para dar certo e afirmo a vc que não esta sozinha nisso ta? Nunca vai estar, eu te amo minha paçoquinha emburrada"
+]
+
+let index=0
+
+const foto=document.getElementById("foto")
+const texto=document.getElementById("texto")
+
+foto.addEventListener("click",()=>{
+
+foto.style.opacity="0"
+
+setTimeout(()=>{
+
+index++
+
+if(index>=fotos.length){
+index=0
+}
+
+foto.src=fotos[index]
+texto.innerText=textos[index]
+
+foto.style.opacity="1"
+
+},400)
+
+})
+
+</script>
+
+</body>
+</html>
